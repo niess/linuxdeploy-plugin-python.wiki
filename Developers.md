@@ -3,6 +3,7 @@ that you might also be interested in the [Users](Users) instructions,
 especially the [embeded scheme](Users#the-embeded-scheme-expert), if you have a
 pure [Python][PYTHON] application._
 
+
 ## Download
 [![Plugin](https://img.shields.io/badge/plugin-x86_64-blue.svg)](https://github.com/niess/linuxdeploy-plugin-python/releases/download/continuous/linuxdeploy-plugin-python-x86_64.AppImage)
 
@@ -22,6 +23,10 @@ linuxdeploy [some options...] --plugin python [more options...]
 ```
 Note that the plugin must be located on the search path of
 [linuxdeploy][LINUXDEPLOY], E.g. in the same directory.
+> In order that [linuxdeploy][LINUXDEPLOY] properly locates all dependencies, it
+> is recommended to run it **two** times. A first time with the python plugin,
+> for bundling [Python][PYTHON] into the AppDir, and a second time without, for
+> installing dependencies.
 
 
 ## Configuration
@@ -42,11 +47,33 @@ canonical syntax. For a detailed list of the available configuration variables
 run the plugin in standalone (i.e. not through [linuxdeploy][LINUXDEPLOY]) with
 `--help`.
 
-Depending on the source distribution, various [Python][PYTHON] binaries are
-built, e.g. `python3`, `python3.7`, etc. You can select one of those as
-argument to `linuxdeploy -e [any built python...]` or call them from a custom
-`AppRun` entry point. The executables installed by extra [Python][PYTHON] site
-packages can be used as well as executable.
+Depending on the source distribution, various [Python][PYTHON] executables are
+built, e.g. `python3`, `python3.7`, `pip3`, etc. You can select one of those as
+argument to `linuxdeploy --custom-apprun [any python executable...]` or call
+them from your own `AppRun` entry point.
+> For best performances, it is recommended to use an explicit AppRun while
+> setting the `--executable` argument of linux deploy to `.pythonX.Y`, where
+> `X.Y` refers to your python version, E.g.  `3.7`. This will help
+> [linuxdeploy][LINUXDEPLOY] optimising your image. **Note** the **dot** prefix
+> in front of the [PythonX.Y][PYTHON] binary (see [#Integration] for details).
+
+
+## Example
+
+the commands below builds a [Python3.7][PYTHON] AppImage from the online source
+distribution:
+```
+export PYTHON_SOURCE=https://www.python.org/ftp/python/3.7.3/Python-3.7.3.tgz
+
+linuxdeploy-x86_64.AppImage --appdir AppDir \
+                            --plugin python
+linuxdeploy-x86_64.AppImage --appdir AppDir \
+                            -i python.png \
+                            -d python.desktop \
+                            -e AppDir/usr/bin/.python3.7 \
+                            --custom-apprun AppDir/usr/bin/python3 \
+                            --output appimage
+```
 
 
 ## Integration
@@ -61,9 +88,9 @@ scheme](Users#the-embeded-scheme-expert) rather than building a dedicated
   inside the [AppDir][APPDIR].
 
 - The [Python][PYTHON] binaries located in `${APPDIR}/usr/bin` are substitued by
-  [wrappers](share/python-wrapper.sh). Those allow to forward the source executable
-  (`$ARGV0`) to [Python][PYTHON] and to ensure that the system install, inside the
-  image, is properly found. Yet, you want to use the native
+  [wrappers](share/python-wrapper.sh). Those allow to forward the source
+  executable (`$ARGV0`) to [Python][PYTHON] and to ensure that the system
+  install, inside the image, is properly found. Yet, you want to use the native
   binaries you must prefix their name with a dot, E.g. `.python3.7`, or
   substitute them back.
   > **Note** that using the native binaries has several **shortcomes** due to
@@ -76,7 +103,7 @@ scheme](Users#the-embeded-scheme-expert) rather than building a dedicated
   install location (`/usr/local`) from the search path. This allows to isolate the
   Python running in the image from the host system packages.
   > **Yet**, if you need to keep the host system packages visible you can add
-  > their location > `PYTHONPATH`.
+  > their location to `PYTHONPATH`.
 
 
 [APPIMAGE]: https://appimage.org
