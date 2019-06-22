@@ -23,10 +23,6 @@ linuxdeploy [some options...] --plugin python [more options...]
 ```
 Note that the plugin must be located on the search path of
 [linuxdeploy][LINUXDEPLOY], E.g. in the same directory.
-> In order that [linuxdeploy][LINUXDEPLOY] properly locates all dependencies, it
-> is recommended to run it **two** times. A first time with the python plugin,
-> for bundling [Python][PYTHON] into the AppDir, and a second time without, for
-> installing dependencies.
 
 
 ## Configuration
@@ -47,15 +43,10 @@ canonical syntax. For a detailed list of the available configuration variables
 run the plugin in standalone (i.e. not through [linuxdeploy][LINUXDEPLOY]) with
 `--help`.
 
-Depending on the source distribution, various [Python][PYTHON] executables are
-built, e.g. `python3`, `python3.7`, `pip3`, etc. You can select one of those as
-argument to `linuxdeploy --custom-apprun [any python executable...]` or call
-them from your own `AppRun` entry point.
-> For best performances, it is recommended to use an explicit AppRun while
-> setting the `--executable` argument of linux deploy to `.pythonX.Y`, where
-> `X.Y` refers to your python version, E.g.  `3.7`. This will help
-> [linuxdeploy][LINUXDEPLOY] optimising your image. **Note** the **dot** prefix
-> in front of the [PythonX.Y][PYTHON] binary (see [#Integration] for details).
+Depending on the source distribution, various [Python][PYTHON] wrappers are
+installed in `AppDir/usr/bin`, e.g. `python3`, `python3.7`, etc. You can select
+one of those as argument to `linuxdeploy --custom-apprun [any python
+executable...]` or call them from your own `AppRun` entry point.
 
 
 ## Example
@@ -66,12 +57,10 @@ distribution:
 export PYTHON_SOURCE=https://www.python.org/ftp/python/3.7.3/Python-3.7.3.tgz
 
 linuxdeploy-x86_64.AppImage --appdir AppDir \
-                            --plugin python
-linuxdeploy-x86_64.AppImage --appdir AppDir \
+                            --plugin python \
                             -i python.png \
                             -d python.desktop \
-                            -e AppDir/usr/bin/.python3.7 \
-                            --custom-apprun AppDir/usr/bin/python3 \
+                            --custom-apprun AppDir/usr/bin/python3.7 \
                             --output appimage
 ```
 
@@ -84,24 +73,23 @@ pure Python one, it might be more relevant to follow the [embeded
 scheme](Users#the-embeded-scheme-expert) rather than building a dedicated
 [AppImage][APPIMAGE] with your extra packages.
 
-- The [Python][PYTHON] installation is done to a fixed prefix: `${APPDIR}/usr`,
-  inside the [AppDir][APPDIR].
+- The [Python][PYTHON] installation is done to a fixed prefix:
+  `${APPDIR}/usr/python`, inside the [AppDir][APPDIR].
 
-- The [Python][PYTHON] binaries located in `${APPDIR}/usr/bin` are substitued by
+- The [Python][PYTHON] executables installed in `${APPDIR}/usr/bin` are bash
   [wrappers](share/python-wrapper.sh). Those allow to forward the source
   executable (`$ARGV0`) to [Python][PYTHON] and to ensure that the system
-  install, inside the image, is properly found. Yet, you want to use the native
-  binaries you must prefix their name with a dot, E.g. `.python3.7`, or
-  substitute them back.
+  install, inside the image, is properly found. Yet, if you want to use the
+  native binaries those are located in `${APPDIR}/usr/python/bin`.
   > **Note** that using the native binaries has several **shortcomes** due to
   > the _non relocability_ of some [Python][PYTHON] builtin functionalities, as
   > well as to the fact that the install residing in the AppImage has a _non
   > static mount point_.
 
-- The [Python][PYTHON] installed inside the [AppImage][APPIMAGE] uses a
-  [sitecustomize.py](share/sitecustomize.py) file in order to prune the default
-  install location (`/usr/local`) from the search path. This allows to isolate the
-  Python running in the image from the host system packages.
+- The [Python][PYTHON] distribution installed inside the [AppImage][APPIMAGE]
+  uses a [sitecustomize.py](share/sitecustomize.py) file in order to prune the
+  default install location (`/usr/local`) from the search path. This allows to
+  isolate the Python running in the image from the host system packages.
   > **Yet**, if you need to keep the host system packages visible you can add
   > their location to `PYTHONPATH`.
 
