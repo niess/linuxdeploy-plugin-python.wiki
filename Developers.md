@@ -64,6 +64,16 @@ linuxdeploy-x86_64.AppImage --appdir AppDir \
                             --output appimage
 ```
 
+## Docker build environment
+
+The Docker image used to build the present Python AppImages is available from
+[DockerHub][DOCKERHUB]. It can be used as a base image for your own build
+environment, or directly to run a build script, e.g. as:
+```
+docker run --cap-add SYS_ADMIN --device /dev/fuse \
+           niess/linuxdeploy-plugin-python:x86_64 /path/to/build/script.sh
+```
+
 
 ## Integration
 
@@ -96,6 +106,7 @@ scheme](Users#the-embeded-scheme-expert) rather than building a dedicated
 
 [APPIMAGE]: https://appimage.org
 [APPDIR]: https://docs.appimage.org/reference/appdir.html
+[DOCKERHUB]: https://hub.docker.com/r/niess/linuxdeploy-plugin-python
 [LINUXDEPLOY]: https://github.com/linuxdeploy/linuxdeploy
 [PYPI]: https://pypi.org
 [PLUGIN_APP]: https://github.com/niess/linuxdeploy-plugin-python/releases/continuous/linuxdeploy-plugin-python-x86_64.AppImage
